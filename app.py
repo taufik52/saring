@@ -43,7 +43,10 @@ MONEY = re.compile(r"\$\s?([\d,]+(?:\.\d+)?)\s?(k|million)?", re.I)
 DATE = re.compile(r"\b(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s+20\d\d", re.I)
 AGE = re.compile(r"\b(1[3-9]|2[0-9])\s*\+|at least (1[3-9]|2[0-9]) years", re.I)
 
+NEGATED_FEE = re.compile(r"\b(no|without|free of)\s+(entry fee|registration fee|fee|deposit|bond|purchase)\b|\b(entry fee|registration fee|fee)\s*:\s*(none|free|\$?0)\b", re.I)
+
 def demo_extract(text):
+    text = NEGATED_FEE.sub(" ", text)
     prizes = sorted({float(m.group(1).replace(",", "")) * (1000 if (m.group(2) or "").lower() == "k" else 1)
                      for m in MONEY.finditer(text)}, reverse=True)
     return {"prizes_usd": prizes[:5], "deadlines_found": [m.group(0) for m in DATE.finditer(text)][:3],

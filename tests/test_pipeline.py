@@ -15,5 +15,11 @@ class TestDemoPipeline(unittest.TestCase):
         self.assertEqual(r["judged"]["verdict"], "SKIP")
         self.assertTrue(r["facts"]["kyc_gate"])
 
+    def test_no_entry_fee_is_not_a_gate(self):
+        r = app.run_pipeline("Prize pool $10,000. Submit by Jan 18, 2027. No entry fee. Winners complete KYC identity verification.")
+        self.assertFalse(r["facts"]["fee_gate"])
+        self.assertTrue(r["facts"]["kyc_gate"])
+        self.assertEqual(r["judged"]["verdict"], "LAYAK DICOBA")
+
 if __name__ == "__main__":
     unittest.main()
